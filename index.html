@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAZARDPULSE | Live Disaster Monitoring</title>
+    <link rel="stylesheet" href="style.css">
+    <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+/>
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+            <h2>🌍 HAZARDPULSE</h2>
+            <p>Disaster Monitoring System</p>
+        </div>
+
+        <nav class="navigation">
+            <a href="#dashboard" class="nav-link active">▦ Dashboard</a>
+            <a href="#weather" class="nav-link">☁ Weather Monitoring</a>
+            <a href="#earthquakes" class="nav-link">〰 Earthquakes</a>
+            <a href="#alerts" class="nav-link">⚠ Seismic Observations</a>
+            <a href="#map" class="nav-link">◎ Disaster Map</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="online-dot"></span>
+            Dashboard operational
+            <p>Stay Alert. Stay Safe.</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="top-header">
+            <div class="header-left">
+                <button id="menu-toggle" class="menu-toggle">☰</button>
+                <div>
+                    <h1>Disaster Overview</h1>
+                    <p>Real-world weather and earthquake monitoring</p>
+                    <p id="live-clock" class="live-clock">Loading...</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <span class="system-status">
+                    <span class="online-dot"></span> Dashboard Online
+                </span>
+                <button id="refresh-btn" class="refresh-btn">↻ Refresh</button>
+            </div>
+        </header>
+
+        <section id="dashboard" class="dashboard-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Overview</h2>
+                    <p>Latest retrieved information</p>
+                </div>
+                <span class="live-label">LIVE DATA</span>
+            </div>
+
+            <div class="stats-container">
+                <div class="stat-card orange">
+                    <div class="stat-icon">⚠</div>
+                    <h3>Notable Earthquakes</h3>
+                    <p class="stat-number" id="active-alerts">--</p>
+                    <span>Magnitude 4.5 or above, past day</span>
+                </div>
+
+                <div class="stat-card blue">
+                    <div class="stat-icon">〰</div>
+                    <h3>Earthquakes</h3>
+                    <p class="stat-number" id="earthquake-count">--</p>
+                    <span>Events in past 24 hours</span>
+                </div>
+
+                <div class="stat-card green">
+                    <div class="stat-icon">☁</div>
+                    <h3>Temperature</h3>
+                    <p class="stat-number" id="weather-status">--</p>
+                    <span>Current temperature</span>
+                </div>
+
+                <div class="stat-card purple">
+                    <div class="stat-icon">◎</div>
+                    <h3>Weather Location</h3>
+                    <p class="stat-number location-stat" id="region-count">--</p>
+                    <span>Selected city</span>
+                </div>
+            </div>
+
+            <p id="last-updated" class="update-time">Waiting for live data...</p>
+        </section>
+
+        <section id="weather" class="dashboard-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Weather Monitoring</h2>
+                    <p>Live conditions from Open-Meteo</p>
+                </div>
+                <span class="live-label">LIVE API</span>
+            </div>
+
+            <div class="location-search">
+                <input type="text" id="city-input"
+                    value="Barhi"
+                    placeholder="Enter city name..."
+                    aria-label="City name">
+                <button id="city-search-btn" class="refresh-btn">Search City</button>
+            </div>
+
+            <p id="weather-message" class="api-message" aria-live="polite">
+                Loading weather information...
+            </p>
+
+            <div class="weather-card">
+                <div class="weather-main">
+                    <div>
+                        <span class="weather-icon" id="weather-icon">🌤️</span>
+                        <h3 id="weather-condition">Loading conditions...</h3>
+                        <p id="weather-location">--</p>
+                    </div>
+                    <div class="temperature">
+                        <span id="temperature">--°</span>
+                        <small>Temperature</small>
+                    </div>
+                </div>
+
+                <div class="weather-details">
+                    <div class="weather-detail">
+                        <span>💧</span>
+                        <p>Humidity</p>
+                        <strong id="humidity">--</strong>
+                    </div>
+                    <div class="weather-detail">
+                        <span>💨</span>
+                        <p>Wind Speed</p>
+                        <strong id="wind-speed">--</strong>
+                    </div>
+                    <div class="weather-detail">
+                        <span>🌧️</span>
+                        <p>Precipitation</p>
+                        <strong id="precipitation">--</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="earthquakes" class="dashboard-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Recent Earthquakes</h2>
+                    <p>USGS earthquake records from the past 24 hours</p>
+                </div>
+                <span class="live-label">LIVE API</span>
+            </div>
+
+            <p id="earthquake-message" class="api-message" aria-live="polite">
+                Loading earthquake records...
+            </p>
+
+            <div class="table-container">
+                <div class="table-toolbar">
+                    <input type="text" id="earthquake-search"
+                        placeholder="Search earthquake location..."
+                        aria-label="Search earthquake location">
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Location</th>
+                            <th>Magnitude</th>
+                            <th>Depth</th>
+                            <th>Date & Time</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="earthquake-table"></tbody>
+                </table>
+
+                <p id="no-earthquakes" class="empty-message" hidden>
+                    No matching earthquake records found.
+                </p>
+            </div>
+        </section>
+
+        <section id="alerts" class="dashboard-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Significant Seismic Observations</h2>
+                    <p>Earthquake events of magnitude 4.5 or above</p>
+                </div>
+                <span class="live-label">USGS FEED</span>
+            </div>
+
+            <p class="api-message">
+                These are earthquake observations, not official emergency warnings.
+            </p>
+            <div id="alerts-container" class="alerts-container"></div>
+        </section>
+
+        <section id="map" class="dashboard-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Global Disaster Map</h2>
+                    <p>Geographical monitoring preview</p>
+                </div>
+                <span class="demo-label">STAGE 6</span>
+            </div>
+
+            <div class="map-container">
+    <div id="disaster-map"></div>
+    <p id="map-status" class="map-status">
+        Loading live earthquake data...
+    </p>
+</div>
+        </section>
+
+        <footer class="main-footer">
+            <p>HAZARDPULSE © 2026 | Disaster Alert & Monitoring System</p>
+            <p>Know the Threat. Stay Ahead. Stay Safe.</p>
+            <p class="disclaimer">
+                Informational dashboard, not an official emergency warning service.
+                Always follow local authorities.
+            </p>
+            <p>Weather: Open-Meteo | Earthquakes: USGS</p>
+        </footer>
+
+    </main>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+></script>
+<script src="script.js"></script>
+</body>
+</html>
